@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Louis</title>
+  <style>
+    /* ─── Design tokens ─── */
+    :root {
+      --bg:           #FFF0F5;
+      --bg2:          #FFE4F0;
+      --card:         #FFFFFF;
+      --text:         #2D0B1F;
+      --muted:        #7A3558;
+      --accent:       #C71585;
+      --accent-lo:    #8B0045;
+      --accent-hi:    #E91E8C;
+      --border:       rgba(199,21,133,.18);
+      --shadow:       rgba(199,21,133,.14);
+      --glow:         rgba(199,21,133,.30);
+    }
+    [data-theme="dark"] {
+      --bg:           #130610;
+      --bg2:          #220e1d;
+      --card:         #32112A;
+      --text:         #FFE4F3;
+      --muted:        #D494BB;
+      --accent:       #E91E8C;
+      --accent-lo:    #C71585;
+      --accent-hi:    #FF69B4;
+      --border:       rgba(233,30,140,.28);
+      --shadow:       rgba(233,30,140,.20);
+      --glow:         rgba(233,30,140,.40);
+    }
+
+    /* ─── Reset & base ─── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 80px 24px 60px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background .35s, color .35s;
+    }
+
+    /* soft radial glow behind content */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 55% at 50% 30%,
+        rgba(199,21,133,.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── Dark-mode toggle ─── */
+    .toggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 200;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--card);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 18px var(--shadow);
+      transition: transform .2s, box-shadow .2s, background .35s, border-color .35s;
+    }
+    .toggle:hover { transform: scale(1.12); box-shadow: 0 6px 24px var(--glow); }
+
+    /* ─── Main container ─── */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 580px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* ─── Time greeting ─── */
+    .greeting {
+      font-size: .95rem;
+      color: var(--muted);
+      letter-spacing: .08em;
+      opacity: .85;
+    }
+
+    /* ─── Hero emoji ─── */
+    .hero-emoji {
+      font-size: 88px;
+      line-height: 1;
+      filter: drop-shadow(0 12px 28px var(--glow));
+      animation: levitate 3.2s ease-in-out infinite;
+      user-select: none;
+    }
+    @keyframes levitate {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-16px); }
+    }
+
+    /* ─── Name ─── */
+    .name {
+      font-size: clamp(2.6rem, 8vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: .18em;
+      background: linear-gradient(135deg, var(--accent-lo), var(--accent), var(--accent-hi));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 2px 8px var(--shadow));
+    }
+
+    /* ─── Divider ─── */
+    .divider {
+      width: 56px;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent-lo), var(--accent-hi));
+    }
+
+    /* ─── Typing intro ─── */
+    .intro {
+      font-size: clamp(1rem, 3.5vw, 1.22rem);
+      color: var(--muted);
+      font-style: italic;
+      text-align: center;
+      min-height: 2.2em;
+      letter-spacing: .03em;
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-left: 2px;
+      border-radius: 1px;
+      animation: blink .75s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ─── Favourite cards ─── */
+    .cards {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 18px 22px;
+      flex: 1 1 130px;
+      max-width: 170px;
+      text-align: center;
+      box-shadow: 0 4px 22px var(--shadow);
+      transition: transform .32s cubic-bezier(.34,1.56,.64,1),
+                  box-shadow .32s ease,
+                  background .35s, border-color .35s;
+      cursor: default;
+    }
+    .card:hover {
+      transform: translateY(-12px) scale(1.03);
+      box-shadow: 0 18px 40px var(--glow);
+    }
+    .card-icon { font-size: 2.6rem; display: block; margin-bottom: 10px; }
+    .card-name {
+      font-size: .95rem;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+
+    /* ─── BONJOUR button ─── */
+    .bonjour {
+      margin-top: 8px;
+      padding: 16px 52px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, var(--accent-lo) 0%, var(--accent) 50%, var(--accent-hi) 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(1.1rem, 3.5vw, 1.3rem);
+      font-style: italic;
+      letter-spacing: .25em;
+      cursor: pointer;
+      box-shadow: 0 6px 28px var(--glow);
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .bonjour::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,.12);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .bonjour:hover  { transform: scale(1.06); box-shadow: 0 10px 38px var(--glow); }
+    .bonjour:hover::after { opacity: 1; }
+    .bonjour:active { transform: scale(.97); }
+
+    /* ─── Footer ─── */
+    .footer {
+      font-size: .75rem;
+      color: var(--muted);
+      opacity: .4;
+      letter-spacing: .04em;
+    }
+
+    /* ─── Confetti canvas ─── */
+    #cvs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ─── Mobile ─── */
+    @media (max-width: 420px) {
+      body { padding-top: 72px; }
+      .hero-emoji { font-size: 66px; }
+      .card { flex: 1 1 110px; max-width: 140px; padding: 22px 12px 18px; }
+      .card-icon { font-size: 2.1rem; }
+      .bonjour { padding: 14px 38px; letter-spacing: .18em; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="cvs"></canvas>
+
+<!-- Dark-mode toggle -->
+<button class="toggle" id="themeBtn" title="다크모드 전환" aria-label="테마 전환">🌙</button>
+
+<div class="wrap">
+  <!-- Time greeting -->
+  <p class="greeting" id="timeGreet"></p>
+
+  <!-- Hero emoji -->
+  <div class="hero-emoji" aria-hidden="true">🍾</div>
+
+  <!-- Name -->
+  <h1 class="name">Louis</h1>
+
+  <div class="divider" aria-hidden="true"></div>
+
+  <!-- Typing intro -->
+  <p class="intro" aria-label="와인과 책을 좋아하는 사람">
+    <span id="typed"></span><span class="cursor" aria-hidden="true"></span>
+  </p>
+
+  <!-- Cards -->
+  <div class="cards" role="list">
+    <div class="card" role="listitem">
+      <span class="card-icon" aria-hidden="true">🍷</span>
+      <span class="card-name">와인</span>
+    </div>
+    <div class="card" role="listitem">
+      <span class="card-icon" aria-hidden="true">📚</span>
+      <span class="card-name">책</span>
+    </div>
+    <div class="card" role="listitem">
+      <span class="card-icon" aria-hidden="true">🎵</span>
+      <span class="card-name">음악</span>
+    </div>
+  </div>
+
+  <!-- Bonjour button -->
+  <button class="bonjour" id="bonjourBtn">BONJOUR!</button>
+
+  <p class="footer">Made with ♥</p>
+</div>
+
+<script>
+  /* ── Theme toggle ── */
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    const dark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', dark ? 'light' : 'dark');
+    themeBtn.textContent = dark ? '🌙' : '☀️';
+  });
+
+  /* ── Time greeting ── */
+  (function () {
+    const h = new Date().getHours();
+    const el = document.getElementById('timeGreet');
+    if (h >= 5 && h < 12)       el.textContent = '☀️  좋은 아침이에요';
+    else if (h >= 12 && h < 18) el.textContent = '🌤️  좋은 오후에요';
+    else                         el.textContent = '🌙  좋은 저녁이에요';
+  })();
+
+  /* ── Typing effect ── */
+  (function () {
+    const text = '와인과 책을 좋아하는 사람';
+    const el   = document.getElementById('typed');
+    let i = 0;
+    function tick() {
+      el.textContent = text.slice(0, i);
+      if (i < text.length) { i++; setTimeout(tick, 110); }
+    }
+    setTimeout(tick, 900);
+  })();
+
+  /* ── Confetti ── */
+  const cvs = document.getElementById('cvs');
+  const ctx = cvs.getContext('2d');
+  let pieces = [], rafId = null;
+
+  function resize() { cvs.width = innerWidth; cvs.height = innerHeight; }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const COLORS = [
+    '#C71585','#E91E8C','#FF69B4','#8B0045',
+    '#FFB6C1','#FF1493','#DB7093','#FFC0CB','#FF85C8'
+  ];
+
+  function spawn() {
+    for (let n = 0; n < 160; n++) {
+      const w = 7 + Math.random() * 9;
+      pieces.push({
+        x:   Math.random() * cvs.width,
+        y:  -10 - Math.random() * 220,
+        w,
+        h:   4 + Math.random() * 5,
+        c:   COLORS[Math.random() * COLORS.length | 0],
+        vx:  (Math.random() - .5) * 3.5,
+        vy:  2.5 + Math.random() * 4,
+        ang: Math.random() * 360,
+        av:  (Math.random() - .5) * 7,
+        op:  1
+      });
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    pieces = pieces.filter(p => p.op > .02);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.ang += p.av;
+      if (p.y > cvs.height * .65) p.op = Math.max(0, p.op - .018);
+
+      ctx.save();
+      ctx.globalAlpha = p.op;
+      ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+      ctx.rotate(p.ang * Math.PI / 180);
+      ctx.fillStyle = p.c;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.w / 2, p.h / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+    if (pieces.length) rafId = requestAnimationFrame(loop);
+    else ctx.clearRect(0, 0, cvs.width, cvs.height);
+  }
+
+  document.getElementById('bonjourBtn').addEventListener('click', () => {
+    if (rafId) { cancelAnimationFrame(rafId); pieces = []; }
+    spawn();
+    rafId = requestAnimationFrame(loop);
+  });
+</script>
+</body>
+</html>
